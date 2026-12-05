@@ -1,7 +1,28 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import App from "./App"
 
-beforeEach(() => window.localStorage.clear())
+beforeEach(() => {
+  window.localStorage.clear()
+  window.scrollTo = jest.fn()
+})
+
+test("sube la vista al inicio al buscar y aplicar filtros", async () => {
+  render(<App />)
+  const scrollOptions = { top: 0, behavior: "smooth" }
+
+  fireEvent.click(screen.getByRole("button", { name: "TODAS LAS SUBCUENTAS" }))
+  expect(window.scrollTo).toHaveBeenCalledWith(scrollOptions)
+
+  fireEvent.click(screen.getByRole("button", { name: "TIPO DE CUENTA ▼" }))
+  fireEvent.click(screen.getByRole("button", { name: /10 EFECTIVO Y EQUIVALENTES DE EFECTIVO/ }))
+  expect(window.scrollTo).toHaveBeenCalledTimes(2)
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Buscar por código o descripción" }), {
+    target: { value: "101" },
+  })
+  await screen.findByRole("button", { name: "Ver detalles de 101, Caja" })
+  await waitFor(() => expect(window.scrollTo).toHaveBeenCalledTimes(3))
+})
 
 test("busca una cuenta y abre su ficha con el tipo correspondiente", async () => {
   render(<App />)

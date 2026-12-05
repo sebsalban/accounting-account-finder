@@ -21,6 +21,7 @@ const allCatalogAccounts = cuentasData.flatMap((type) =>
   type.cuentas.map((account) => ({ ...account, tipoTitulo: type.titulo, tipoCode: type.codigoT })),
 )
 const catalogReport = inspectCatalog(cuentasData)
+const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" })
 
 function App() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -59,6 +60,7 @@ function App() {
     setSelectedType(null)
     setShowingAllAccounts(false)
     setCollectionView(null)
+    scrollToTop()
   }, [])
 
   // Función para filtrar por tipo de cuenta
@@ -77,6 +79,7 @@ function App() {
       setSearchTerm("")
       setShowingAllAccounts(false)
       setCollectionView(null)
+      scrollToTop()
     }
   }
 
@@ -88,6 +91,7 @@ function App() {
     setIsSearchActive(false)
     setShowingAllAccounts(false)
     setCollectionView(null)
+    scrollToTop()
   }
 
   // Función para mostrar todas las cuentas
@@ -109,6 +113,7 @@ function App() {
     setSearchTerm("")
     setShowingAllAccounts(true)
     setCollectionView(null)
+    scrollToTop()
   }
 
   // Función para regresar al estado original
@@ -119,6 +124,7 @@ function App() {
     setIsSearchActive(false)
     setShowingAllAccounts(false)
     setCollectionView(null)
+    scrollToTop()
   }
 
   const showAccountCollection = (view) => {
@@ -128,6 +134,7 @@ function App() {
     setCollectionView(view)
     setResults([])
     setIsSearchActive(true)
+    scrollToTop()
   }
 
   const toggleFavorite = (account) => {
