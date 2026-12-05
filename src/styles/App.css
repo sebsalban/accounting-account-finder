@@ -88,3 +88,28 @@
       font-size: 1rem;
     }
   }
+
+  .catalog-status {
+    padding: 0.65rem 1rem;
+    background: rgba(255, 255, 255, 0.8);
+    color: #394a40;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #f0cf65;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }

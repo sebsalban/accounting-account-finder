@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react"
 import Modal from "../modal/Modal"
+import { normalizeSearchText } from "../../utils/cuentaSearch"
 import "./TypeSelector.css"
 
 const TypeSelector = ({ onSelectType, selectedType, cuentasData }) => {
@@ -9,12 +10,12 @@ const TypeSelector = ({ onSelectType, selectedType, cuentasData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [filterTerm, setFilterTerm] = useState("")
 
+  const normalizedFilter = normalizeSearchText(filterTerm)
   const filteredTypes = cuentasData.filter(
-    (tipo) => tipo.titulo.toLowerCase().includes(filterTerm.toLowerCase()) || tipo.codigoT.includes(filterTerm),
+    (tipo) => normalizeSearchText(tipo.titulo).includes(normalizedFilter) || normalizeSearchText(tipo.codigoT).includes(normalizedFilter),
   )
 
   const handleTypeSelect = (tipoCode) => {
-    console.log(filterTerm);
     onSelectType(tipoCode)
     setIsModalOpen(false)
     setFilterTerm("")
@@ -23,7 +24,6 @@ const TypeSelector = ({ onSelectType, selectedType, cuentasData }) => {
   const handleOpenModal = () => {
     setIsModalOpen(true)
     setTimeout(() => {
-      console.log(putinRef.current);
       putinRef.current?.focus();
     }, 200)
   }
@@ -42,7 +42,7 @@ const TypeSelector = ({ onSelectType, selectedType, cuentasData }) => {
         </button>
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
+      <Modal isOpen={isModalOpen} onClose={handleCloseModal} ariaLabel="Cuentas y subcuentas">
         <div className="modalHeader">
           <h2>CUENTAS Y SUBCUENTAS</h2>
           <button onClick={handleCloseModal} className="modalClose">
@@ -59,6 +59,7 @@ const TypeSelector = ({ onSelectType, selectedType, cuentasData }) => {
             placeholder="Buscar tipos de cuentas..."
             className="search-input"
             id="inputAccounts"
+            aria-label="Buscar tipos de cuentas por código o nombre"
           />
         </div>
 

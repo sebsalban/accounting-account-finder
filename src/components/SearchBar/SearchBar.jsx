@@ -3,7 +3,19 @@
 import { useEffect, useRef } from "react"
 import "./SearchBar.css"
 
-const SearchBar = ({ searchTerm, onSearchChange, onSearch, onClear, isActive, onShowAll, onReset }) => {
+const SearchBar = ({
+  searchTerm,
+  onSearchChange,
+  onSearch,
+  onClear,
+  isActive,
+  onShowAll,
+  onReset,
+  onShowFavorites,
+  onShowRecent,
+  favoriteCount,
+  recentCount,
+}) => {
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -23,7 +35,6 @@ const SearchBar = ({ searchTerm, onSearchChange, onSearch, onClear, isActive, on
   const handleClear = () => {
     onClear()
     if (searchTerm !== "") {
-      console.log(inputRef.current);
       inputRef.current?.focus();
     }
   }
@@ -39,17 +50,24 @@ const SearchBar = ({ searchTerm, onSearchChange, onSearch, onClear, isActive, on
           placeholder="CÓDIGO O DESCRIPCIÓN..."
           className="search-input"
           id="inputSubAccounts"
+          aria-label="Buscar por código o descripción"
         />
         {searchTerm && (
           <button onClick={handleClear} className="clear-button" aria-label="Limpiar búsqueda">
             ✕
           </button>
         )}
-        <div className="search-icon">🔍</div>
+        <div className="search-icon" aria-hidden="true">🔍</div>
       </div>
       <div className="search-buttons">
         <button onClick={onShowAll} className="search-action-button">
           TODAS LAS SUBCUENTAS
+        </button>
+        <button onClick={onShowFavorites} className="search-action-button">
+          FAVORITAS ({favoriteCount})
+        </button>
+        <button onClick={onShowRecent} className="search-action-button">
+          RECIENTES ({recentCount})
         </button>
         {isActive && (
           <button onClick={onReset} className="search-action-button">

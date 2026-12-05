@@ -1,0 +1,134 @@
+.account-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.account-detail {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.account-detail-eyebrow {
+  margin-bottom: 0.35rem;
+  color: #666;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.account-detail-header h2 {
+  color: var(--color-principal);
+  font-size: 1.75rem;
+}
+
+.account-detail-body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.account-detail-body section h3 {
+  margin-bottom: 0.4rem;
+  color: #666;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.account-detail-body section p {
+  color: #282828;
+  line-height: 1.5;
+}
+
+.account-copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.account-copy-actions button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  background: var(--color-principal);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-copy-actions button:hover,
+.account-copy-actions button:focus-visible {
+  background: #187c59;
+}
+
+.account-favorite-toggle,
+.account-note-save {
+  justify-self: start;
+  min-height: 44px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+  background: white;
+  color: var(--color-principal);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-note-section {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.account-note-section label {
+  color: #444;
+  font-weight: 600;
+}
+
+.account-note-section textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #b6c6bc;
+  border-radius: 10px;
+  padding: 0.75rem;
+  color: #282828;
+  font: inherit;
+  line-height: 1.45;
+}
+
+.account-note-section textarea:focus-visible,
+.account-favorite-toggle:focus-visible,
+.account-note-save:focus-visible {
+  outline: 3px solid rgba(35, 160, 116, 0.35);
+  outline-offset: 2px;
+}
+
+.account-note-save {
+  background: var(--color-principal);
+  color: white;
+}
+
+.account-copy-status {
+  min-height: 1.25rem;
+  color: #4b6659;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .account-detail-header,
+  .account-detail-body {
+    padding: 1rem;
+  }
+
+  .account-copy-actions {
+    flex-direction: column;
+  }
+}

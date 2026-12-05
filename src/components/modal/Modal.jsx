@@ -1,26 +1,62 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import "./Modal.css"
 
-const Modal = ({ isOpen, onClose, children }) => {
+const Modal = ({ isOpen, onClose, children, ariaLabel, ariaLabelledBy }) => {
+  const dialogRef = useRef(null)
+  const closeRef = useRef(onClose)
+
+  closeRef.current = onClose
+
   useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape") {
-        onClose()
+    if (!isOpen) return undefined
+
+    const previouslyFocused = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    const focusFirstControl = window.setTimeout(() => {
+      const firstControl = dialogRef.current?.querySelector(focusableSelector)
+      if (firstControl) firstControl.focus()
+      else dialogRef.current?.focus()
+    }, 0)
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeRef.current()
+        return
+      }
+
+      if (event.key !== "Tab") return
+      const controls = dialogRef.current?.querySelectorAll(focusableSelector)
+      if (!controls?.length) {
+        event.preventDefault()
+        dialogRef.current?.focus()
+        return
+      }
+
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
       }
     }
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape)
-      document.body.style.overflow = "hidden"
-    }
+    document.addEventListener("keydown", handleKeyDown)
 
     return () => {
-      document.removeEventListener("keydown", handleEscape)
-      document.body.style.overflow = "unset"
+      window.clearTimeout(focusFirstControl)
+      document.removeEventListener("keydown", handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus()
     }
-  }, [isOpen, onClose])
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -32,7 +68,17 @@ const Modal = ({ isOpen, onClose, children }) => {
 
   return (
     <div className="modal-backdrop" onClick={handleBackdropClick}>
-      <div className="modal-content">{children}</div>
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        ref={dialogRef}
+        tabIndex={-1}
+      >
+        {children}
+      </div>
     </div>
   )
 }

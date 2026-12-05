@@ -1,4 +1,4 @@
-export const cuentasData = [
+const rawCuentasData = [
   {
     "codigoT": "10",
     "titulo": "EFECTIVO Y EQUIVALENTES DE EFECTIVO",
@@ -1070,7 +1070,7 @@ export const cuentasData = [
         "descripcion": "Revaluación"
       },
       {
-        "codigoC": "27233",
+        "codigoC": "27243",
         "descripcion": "Costo de financiación"
       },
       {
@@ -1744,11 +1744,11 @@ export const cuentasData = [
         "descripcion": "Instrumentos financieros representativos de deuda"
       },
       {
-        "codigoC": "30221",
+        "codigoC": "30111",
         "descripcion": "Costo"
       },
       {
-        "codigoC": "30224",
+        "codigoC": "30114",
         "descripcion": "Valor razonable"
       },
       {
@@ -3040,7 +3040,7 @@ export const cuentasData = [
         "descripcion": "Planta productora en producción - Costo de financiación"
       },
       {
-        "codigoC": "33404",
+        "codigoC": "36404",
         "descripcion": "Planta productora en producción - Valor razonable"
       },
       {
@@ -3172,15 +3172,15 @@ export const cuentasData = [
         "descripcion": "Herramientas - Costo"
       },
       {
-        "codigoC": "38472",
+        "codigoC": "36472",
         "descripcion": "Herramientas - Revaluación"
       },
       {
-        "codigoC": "38473",
+        "codigoC": "36473",
         "descripcion": "Unidades de reemplazo - costo"
       },
       {
-        "codigoC": "38474",
+        "codigoC": "36474",
         "descripcion": "Unidades de reemplazo - Revaluación"
       },
       {
@@ -3520,7 +3520,7 @@ export const cuentasData = [
         "descripcion": "Costo"
       },
       {
-        "codigoC": "38352",
+        "codigoC": "39352",
         "descripcion": "Revaluación"
       },
       {
@@ -5784,7 +5784,7 @@ export const cuentasData = [
         "descripcion": "Equipos diversos"
       },
       {
-        "codigoC": "683351",
+        "codigoC": "683151",
         "descripcion": "Costo"
       },
       {
@@ -6008,7 +6008,7 @@ export const cuentasData = [
         "descripcion": "Deterioro del valor de los activos"
       },
       {
-        "codigoC": "6882",
+        "codigoC": "6881",
         "descripcion": "Desvalorización de propiedad de inversión"
       },
       {
@@ -6416,11 +6416,11 @@ export const cuentasData = [
         "descripcion": "Mercaderías - venta local"
       },
       {
-        "codigoC": "70111",
+        "codigoC": "70121",
         "descripcion": "Terceros"
       },
       {
-        "codigoC": "70112",
+        "codigoC": "70122",
         "descripcion": "Relacionadas"
       },
       {
@@ -7182,3 +7182,45 @@ export const cuentasData = [
     ]
   }
 ];
+
+export const catalogMetadata = {
+  title: "Plan Contable General Empresarial Modificado 2019",
+  authority: "Consejo Normativo de Contabilidad — MEF",
+  resolution: "Resolución CNC N.° 002-2019-EF/30",
+  sourceUrl: "https://www.mef.gob.pe/contenidos/conta_publ/pcge/PCGE_2019.pdf",
+  checkedAt: "2026-12-05",
+}
+
+const normalizeCatalog = (source) => {
+  const catalog = source.map((type) => ({
+    ...type,
+    cuentas: type.cuentas.map((account) => ({ ...account })),
+  }))
+
+  for (const [parentCode, categoryCode] of [["13", "14"], ["38", "39"], ["73", "74"]]) {
+    const parent = catalog.find((type) => type.codigoT === parentCode)
+    const headingIndex = parent?.cuentas.findIndex((account) => account.codigoC === categoryCode) ?? -1
+    if (headingIndex < 0) throw new Error(`No se encontró la categoría ${categoryCode} del PCGE.`)
+    const [heading, ...accounts] = parent.cuentas.splice(headingIndex)
+    catalog.splice(catalog.indexOf(parent) + 1, 0, {
+      codigoT: heading.codigoC,
+      titulo: heading.descripcion.replace(/\s+/g, " ").trim(),
+      cuentas: accounts,
+    })
+  }
+
+  return catalog.map((type) => ({
+    ...type,
+    cuentas: type.cuentas.flatMap((account) => {
+      const segments = account.descripcion.split(/\n(?=\d{2,6}\s)/)
+      return segments.map((segment, index) => {
+        if (index === 0) return { ...account, descripcion: segment.trim() }
+        const match = segment.match(/^(\d{2,6})\s+(.+)$/s)
+        if (!match) throw new Error(`Fila de cuenta combinada no reconocida: ${segment}`)
+        return { codigoC: match[1], descripcion: match[2].trim() }
+      })
+    }),
+  }))
+}
+
+export const cuentasData = normalizeCatalog(rawCuentasData)
